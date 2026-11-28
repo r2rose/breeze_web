@@ -1,0 +1,68 @@
+erDiagram
+    users {
+        int id PK
+        varchar username UK
+        varchar email UK
+        varchar password
+        varchar salt
+        varchar avatar_url
+        timestamp created_at
+    }
+
+    follows {
+        int follower_id PK,FK
+        int following_id PK,FK
+        timestamp created_at
+    }
+
+    scrapbooks {
+        int id PK
+        int user_id FK
+        varchar title
+        boolean is_public
+    }
+
+    pages {
+        int id PK
+        int user_id FK
+        int scrapbook_id FK "Nullable"
+        varchar title
+        enum page_type
+        boolean is_public
+        json background_config
+        timestamp created_at
+    }
+
+    components {
+        int id PK
+        int page_id FK
+        varchar component_type
+        int position_x
+        int position_y
+        int width
+        int height
+        json content_data
+    }
+
+    comments {
+        int id PK
+        int page_id FK
+        int user_id FK
+        text content
+        timestamp created_at
+    }
+
+    likes {
+        int user_id PK,FK
+        int page_id PK,FK
+    }
+
+    users ||--o{ follows : "follows"
+    users ||--o{ scrapbooks : "creates"
+    users ||--o{ pages : "owns"
+    scrapbooks ||--o{ pages : "contains"
+    pages ||--o{ components : "holds"
+    pages ||--o{ comments : "receives"
+    users ||--o{ comments : "writes"
+    users ||--o{ likes : "gives"
+    pages ||--o{ likes : "receives"
