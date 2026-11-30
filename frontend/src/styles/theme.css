@@ -1,0 +1,198 @@
+/* main theme tokens */
+/* frontend/src/styles/theme.css*/
+
+@import "tailwindcss";
+
+@theme {
+    /* color palette */
+    --color-canvas: #F8FAFC;        /* web bg color */
+    --color-card-bg: #C9D3E2;       /* card bg color */
+    --color-primary: #99D3D9;       /* primary app color */
+    --color-secondary: #ECCBCB;
+    --color-teal-accent: #CBECE6;
+    --color-sand-accent: #D9A47A;   
+    --color-light-sand-accent: #E5C1A4;     /* highlight color */
+    --color-text-primary: #2E3852;  /* main text color */
+    --color-text-secondary: #4E3434;
+    --color-warning: #D99898;       /* warning color */
+
+    /* button radius */
+    --radius-card: 0.5rem;
+    --radius-button: 9999px;
+}
+/* -- [UTILITIES] -- */
+@utility app-shell {
+    @apply
+        /*
+        - give the shell a minimum height
+        - stack items vertically
+        */
+        min-h-dvh flex flex-col;
+}
+
+@utility app-main {
+    @apply
+        flex-1;
+}
+/* -- [SITE] --*/
+
+/* -- base styling -- */
+body {
+    /* 
+    - apply canvas color to the body bg (with color varible)
+    - apply primary text color to body text with color variable
+    - antialiased -> text render config for smoothing text edges
+    */
+    @apply bg-canvas text-text-primary antialiased;
+}
+
+.site-name {
+    /* styles the app name so it stands out on the left */
+    @apply
+        text-3xl font-semibold
+        text-text-primary
+        hover:text-sand-accent
+        transition-transform duration-200 hover:-translate-y-0.5
+}
+
+.site-link {
+    /* style header navigation links */
+    @apply
+        text-lg font-medium
+        text-text-primary
+        hover:underline hover:underline-offset-4 hover:text-sand-accent
+        transition-transform duration-200 hover:-translate-y-0.5
+}
+
+/* -- [HEADER] --*/
+/* -- header styling definition -- */
+.site-header {
+    /* 
+    - apply card color 
+    - bottom border with card color  
+    */
+    @apply 
+        /* 
+        - make the header a flexbox
+        - vertically center items
+        - push items to opposite sides and keep an equal distance betwen items 
+        */
+        flex items-center justify-between
+        /*
+        - add horizontal padding of 7 (on sides)
+        - add vertical padding of 3 (on top and bottom)
+        */
+        px-7 py-3
+        /*
+        - apply header box background color and text color
+        */
+        bg-card-bg text-text-primary text-2xl font-semibold
+        /*
+        - add a border on the bottom side
+        - set the color to the card color
+        */
+        border-b border-card-bg
+        ;
+}
+
+/* -- header nav styling -- */
+.site-nav {
+    /* lay out nav items horizontally with even spacing */
+    @apply
+        flex items-center gap-7;
+}
+
+/* -- [FOOTER] --*/
+/* -- footer styling definition -- */
+.site-footer {
+    @apply
+        flex items-center justify-start
+        px-7 py-3
+        bg-card-bg text-text-primary text-2xl font-semibold
+        border-t border-card-bg
+        mt-auto
+}
+
+.footer-icon {
+    @apply
+        size-12
+        me-3
+}
+
+/* -- [REGISTRATION FORM] -- */
+.auth-page {
+    @apply
+        /* center items */
+        flex items-center justify-center
+        p-14
+}
+
+.auth-card {
+    @apply
+        /* responsive width */
+        w-full max-w-md
+        /* inner padding and radius */
+        p-7 rounded-(--radius-card)
+        bg-teal-accent
+}
+
+.auth-title {
+    @apply  
+        text-2xl font-semibold text-text-primary
+        mb-2 text-center 
+}
+
+.auth-subtitle {
+    @apply
+        text-sm text-text-secondary
+        mb-7 text-center italic
+}
+
+.auth-form {
+    @apply  
+        flex flex-col gap-3
+}
+
+.form-group {
+    @apply
+        flex flex-col gap-1.5
+}
+
+.form-label {
+    @apply
+        font-medium font-semibold text-text-primary
+}
+
+.form-input {
+    @apply
+        w-full px-3 py-2
+        rounded-(--radius-card)
+        bg-canvas text-text-primary
+        border border-secondary
+        focus:outline-none focus:ring-2 focus:ring-primary
+}
+
+.btn-primary {
+    @apply
+        self-center
+        w-1/2 py-3 px-5 mt-7
+        rounded-(--radius-button)
+        bg-light-sand-accent text-text-primary font-semibold
+        hover:bg-sand-accent hover:text-canvas
+        transition-colors duration-200
+        cursor-pointer disabled:opacity-50;
+}
+
+/* registration form error warning */
+.form-error {
+    @apply
+        p-3 rounded-(--radius-card)
+        bg-warning/30 border border-warning
+        text-sm text-text-secondary text-center
+}
+
+.auth-footer-text {
+    @apply 
+        mt-5 
+        text-center text-text-secondary
+}

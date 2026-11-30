@@ -6,8 +6,16 @@ const path = require('path'); //import node.js path module
 const session = require("express-session");	// import express-session for tracking user login states across requests
 const cookieParser = require("cookie-parser");	// import cookie-parser for parsing cookies sent by browser
 
-app.use(express.static(path.join(__dirname, 'html'))); // register breeze app html folder as the directory for static files
-console.log("Serving static files from:", path.join(__dirname, 'html')); // debugging
+//app.use(express.static(path.join(__dirname, 'html'))); // register breeze app html folder as the directory for static files
+//console.log("Serving static files from:", path.join(__dirname, 'html')); // debugging
+
+const cors = require("cors");
+
+// allow vite dev server origin and send/receive session cookies
+app.use(cors({
+	origin: "http://localhost:5173",
+	credentials: true
+}))
 
 // -- parsing functions --
 app.use(express.urlencoded({ extended: true })); // use express middleware function for parsing url-encoded requests (used in standard HTML form submissions)
