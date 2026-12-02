@@ -1,6 +1,7 @@
 // data access object for users table
 // backend/dao/userDAO.js
 
+const User = require("../models/User");
 class UserDAO{
     // have caller pass the database connection as an argument when instantiating a new UserDAO class
     // (dependency injection)
@@ -64,6 +65,65 @@ class UserDAO{
             );
         });
     }
+
+    
+    /**
+     * looks up a user by username 
+     * @param {string} username 
+     * @return {Promise<User|null>}
+     */
+    async findByUsername(username) {
+        const sql = `
+            SELECT id, name, email, username, hashed_password, salt, created_at
+            FROM users
+            WHERE username = ?
+            LIMIT 1
+        `;
+
+        return new Promise((resolve, reject) => {
+            this.conn.query(sql, [username], (err, rows) => {
+                // handle database errors
+                if (err) {
+                    return reject(err);
+                }
+                // handle no match found
+                if (!rows || rows.length === 0) {
+                    return resolve(null);
+                }
+                resolve(new User(rows[0]));
+            });
+        });
+    }
+
+
+    /**
+     * 
+     * @param {string} email 
+     * @returns {Promise<User|null>}
+     */
+    async findByEmail(email) {
+        const sql = `
+            SELECT id, name, email, username, hashed_password, salt, created_at
+            FROM users
+            WHERE email = ?
+            LIMIT 1
+        `;
+
+        return new Promise((resolve, reject) => {
+            this.conn.query(sql, [email], (err, rows) => {
+                // handle database error
+                if (err) {
+                    return reject(err);
+                }
+                // handle no matches
+                if (!rows || rows.length === 0) {
+                    return resolve(null);
+                }
+                return resolve(new User(rows[0]));
+            });
+        });
+    }
+
 }
 
 // export the UserDAO class blueprint to any file that calls require() to import it

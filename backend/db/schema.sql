@@ -52,6 +52,7 @@ CREATE TABLE components (
     position_y INT DEFAULT 0, /* component's y position on its parent page */
     width INT DEFAULT 200, /* component's custom width (for scaling) */
     height INT DEFAULT 200, /* component's custom height (for scaling) */
+    z_index INT DEFAULT 0, /* stacking/layer order on its parent page */
     content_data JSON,
     FOREIGN KEY (page_id) REFERENCES pages(id) ON DELETE CASCADE /* when a component's parent page is deleted, delete the child components too */
 );

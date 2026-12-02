@@ -23,13 +23,15 @@ app.use(express.json()); // parse json requests (commonly used by react frontend
 
 app.use(cookieParser());	// enable cookie-parser so app can read cookies
 app.use(session({
-	secret: process.env.SESSION_SECRET, // secret key to securely sign the session ID cookie
+	secret: process.env.SESSION_SECRET || "dev-breeze-secret-change-me", // secret key to securely sign the session ID cookie
 	resave: false, // prevent re-saving the session if nothing changed
 	saveUninitialized: false, // prevent storing empty/uninitialized sessions
+	rolling: true, // reset session maxAge timer on active requests
 	cookie: {
 		maxAge: 60000 * 60, //set the session cookie to last one hour
 		httpOnly: true, // prevent cookie from being accessed by client-side js
-		secure: false // set false for running locally, for now
+		secure: false, // set false for running locally, for now; this is set to true behind HTTPS in prod
+		sameSite: "lax" // allows the session cookie on normal top-level link navigation, but blocks sending it on cross-site subrequests/POSTs to help prevent cross-site request forgery
 	}
 }));
 
@@ -57,4 +59,12 @@ conn.connect(function(err)
 
 // import the auth routes file and pass database connection (conn) into it
 const authRoutes = require("./routes/auth.js")(conn);
+
+const scrapbookRoutes = require("./routes/scrapbookRoutes.js")(conn);
+const pageRoutes = require("./routes/pageRoutes.js")(conn);
+const componentRoutes = require("./routes/componentRoutes.js")(conn);
+
 app.use("/", authRoutes);
+app.use("/api/scrapbooks", scrabookRoutes);
+app.use("/api/pages", pageRoutes);
+app.use("/api/components", componentRoutes);

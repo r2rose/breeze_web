@@ -8,7 +8,7 @@ const PageDAO = require("../dao/pageDAO");
 
 const {transaction} = require("../utils/transactionHelpers");
 const ServiceError = require("../utils/ServiceError");
-const hashPassword = require("../utils/hashing");
+const {hashPassword, verifyPassword} = require("../utils/hashing");
 
 class AuthService {
     /**
@@ -127,6 +127,43 @@ class AuthService {
         return {cleanName, cleanEmail, cleanUsername, password};
     }
 
+    async login(credentials) {
+        // validate and trim input
+        const {cleanIdentifier, password} = this.#validateLoginInput(credentials);
+
+        // find user by email if @ is present; find user by username otherwise
+        // usernames cannot contain @
+        const userDAO = new UserDAO(this.conn);
+        const user = cleanIdentifier.includes("@")
+            ? await userDAO.findByEmail(cleanIdentifier.toLowerCase())
+            : await userDAO.findByUsername(cleanIdentifier.toLowerCase());
+
+        // handle incorrect password; handle no matches found; same error handling is used for both to not reveal valid accounts
+        if (!user || !user.hashed_password || !user.salt) {
+            throw new ServiceError("Invalid username/email or password", 401);
+        }
+        const isValid = verifyPassword(password, user.salt, user.hashed_password);
+        if (!isValid) {
+            throw new ServiceError("Invalid username/email or password", 401);
+        }
+
+        // return safe fields
+        return {
+            user: user.userPublicJSON()
+        };
+    }
+
+    #validateLoginInput(credentials) {
+        const {identifier, username, password} = credentials || {};
+        const rawIdentifier = typeof identifier === "string" ? identifier : username;
+        const cleanIdentifier = typeof rawIdentifier === "string" ? rawIdentifier.trim() : "";
+
+        if (!cleanIdentifier || typeof password !== "string" || password.length === 0) {
+            throw new ServiceError("Username or email and password are required", 400);
+        }
+
+        return {cleanIdentifier, password};
+    }
 }
 
 module.exports = AuthService;

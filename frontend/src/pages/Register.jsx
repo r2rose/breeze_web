@@ -4,6 +4,9 @@
 import {useState} from "react";
 import {Link, useNavigate} from "react-router-dom"
 
+// import API_BASE or fallback to localhost 3000
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:3000";
+
 /**
  * collects account credentials and sends that data to the backend /register endpoint
  */
@@ -47,7 +50,7 @@ export default function Register() {
 
         try {
             // try POST to register backend route
-            const response = await fetch("http://localhost:3000/register", {
+            const response = await fetch(`${API_BASE}/register`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json", // required so backend can parse req.body

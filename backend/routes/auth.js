@@ -4,6 +4,17 @@ const express = require("express");
 const AuthService = require("../services/authService");
 const ServiceError = require("../utils/ServiceError");
 
+// block unauthenticated requests to protected routes
+function requireAuth(req, res, next) {
+    // check that an active user session exists before continuing
+    if (!req.session || !req.session.user) {
+        return res.status(401).json({error: "Authentication required"});
+    }
+
+    // if user is authenticated, proceed to route handler
+    return next();
+}
+
 // receive db conn as a parameter 
 module.exports = function(conn) {
     // create a router
@@ -33,61 +44,67 @@ module.exports = function(conn) {
     });
 
     // LOGIN ENDPOINT - handle post requests to /login
-    router.post("/login", function(req, res) {
-        // extract form field values
-        let plainPass = req.body.password; 
-        let username = req.body.username;
-        
-        // hash the entered password using the exact same algorithm and salt to compare it against the database
-        let hashedPass = crypt.pbkdf2Sync(plainPass, salt, hashRounds, hashLength, 'sha512').toString('hex');
-        
-        // write a sql query to search for a user matching both the username and hashed password
-        let sql = 'SELECT * FROM users WHERE username = ? AND password = ?';
+    router.post("/login", async function(req, res, next) {
+        try {
+            const authService = new AuthService(conn);
+            const result = await authService.login(req.body);
 
-        // execute the query using the username and newly hashed password
-        conn.query(sql, [username, hashedPass], function(err, result) {
-            // ff the query itself fails, send the error back as a response
-            if(err) {
-                res.send(err);
-            } else {
-                // check if no match user/password combination was found
-                // if the result array is empty, it means no matching user/password combination was found
-                if (result.length == 0) {
-                    res.send('<p>The login credentials were incorrect. Please try again.<br><a href="login.html">Login here</a></p>');
+            // attach safe user returned by auth service to the session
+            req.session.user = result.user;
+
+            // save session
+            req.session.save((err) => {
+                // pass session save errors to express error middleware
+                if (err) {
+                    return next(err);
                 }
-                else {
-                    // upon successful login (with valid credentials), store the user object in the session
-                    req.session.user = {
-                        id: result[0].id,
-                        username: result[0].username
-                    };
-                    // send success message and link to profile page
-                    res.send(`<p>You have logged in successfully, ${username}! <br>Visit your <a href="/profile">Profile</a></p>`);
-                }
-            } 
+                return res.status(200).json(result);
+            });
+        } catch (err) {
+            // handle expected errors (400 invalid input, 401 invalid credentials)
+            if (err instanceof ServiceError && err.statusCode) {
+                return res.status(err.statusCode).json({error: err.message});
+            }
+            return next(err);
+        }
+    });
+
+    // CURRENT SESSION ENDPOINT - check if there is an active logged-in session
+    router.get("/me", function(req, res) {
+        if (!req.session || !req.session.user) {
+            return res.status(401).json({user:null});
+        }
+        return res.status(200).json({user: req.session.user});
+    });
+
+    // LOGOUT ENDPOINT - logout active user session; destroy session on server and clear browser session cookie
+    router.post("/logout", function(req, res, next) {
+        if (!req.session) {
+            return res.status(200).json({message: "Logged out"});
+        }
+
+        // destroy active session on the server
+        req.session.destroy((err) => {
+            // logout error message
+            if (err) {
+                return next(err);
+            }
+            res.clearCookie("connect.sid", {
+                path:"/",
+                httpOnly: true,
+                sameSite: "lax"
+            });
+            return res.status(200).json({message: "Logged out successfully!"});
         });
     });
 
     // PROFILE ENDPOINT - get logged-in user's data
-    router.get("/profile", function(req, res) {
-        // if user session does not exist
-        if (!req.session.user) 
-            // user is not logged in
-            res.send('You are not logged in. Please <a href="login.html">login here</a>');
-        else
-            res.send(`Welcome ${req.session.user.username}! This is your profile. (More to come here soon) <br><a href="/logout">Logout</a>`);
-    })
-
-    // LOGOUT ENDPOINT - logout active user session
-    router.get("/logout", function(req, res){
-        // destroy active session on the server
-        req.session.destroy((err) => {
-            // logout error message
-            if (err) res.send("Error logging out");
-            else res.send('Logged out successfully! <a href="login.html">Login Here</a>');
-        });
-    })
+    router.get("/profile", requireAuth, function(req, res) {
+        return res.status(200).json({user: req.session.user});
+    });
 
     // export the configured router so it can be used in app.js
     return router;
 };
+
+module.exports.requireAuth = requireAuth;
