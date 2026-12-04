@@ -1,6 +1,7 @@
 // data access object for pages table
 // backend/dao/pageDAO.js
 
+const Page = require("../models/Page");
 class PageDAO {
     // have caller pass the database connection as an argument when instantiating a new PageDAO class
     // (dependency injection)

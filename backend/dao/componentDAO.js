@@ -120,11 +120,12 @@ class ComponentDAO {
     }
 
     /**
-     * lists all components on a page ordered by z_index (back-to-front)
-     * @param {number} pageId id of parent page
-     * @returns {Promise<Array<Object>>} resolves with array of component rows
+- lists all components on a page ordered by z_index (back-to-front)
+- @param {number} pageId id of parent page
+- @returns {Promise<Array<Object>>} resolves with array of component rows
      */
     async findByPageId(pageId) {
+        // omit ORDER BY in SQL so MySQL does not allocate extra sort memory over JSON content_data
         const sql = `
             SELECT
                 id,
@@ -138,7 +139,6 @@ class ComponentDAO {
                 content_data
             FROM components
             WHERE page_id = ?
-            ORDER BY z_index ASC, id ASC
         `;
 
         return new Promise((resolve, reject) => {
@@ -146,7 +146,12 @@ class ComponentDAO {
                 if (err) {
                     return reject(err);
                 }
-                resolve(rows || []);
+                const sorted = (rows || []).slice().sort((a, b) => {
+                    const zDiff = (Number(a.z_index) || 0) - (Number(b.z_index) || 0);
+                    if (zDiff !== 0) return zDiff;
+                    return (Number(a.id) || 0) - (Number(b.id) || 0);
+                });
+                resolve(sorted);
             });
         });
     }

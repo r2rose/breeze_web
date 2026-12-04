@@ -42,9 +42,10 @@ export default function Header({user, checkingAuth, onLogout}) {
                         <Link to="/feed" className="site-link">
                             Feed
                         </Link>
-                        <Link to="/profile" className="site-link">
-                            Profile
-                        </Link>
+						<Link to="/profile" className="site-link">
+							Profile
+						</Link>
+                        {/* divider to separate logout button from rest of navigation items */}
                         <span aria-hidden="true" className="nav-divider"/>
                         <button type="button" onClick={handleLogoutClick} className="site-link">
                             Logout
@@ -58,7 +59,7 @@ export default function Header({user, checkingAuth, onLogout}) {
                         <Link to="/register" className="site-link">
                             Sign Up
                         </Link>
-                        <Link to="/register" className="site-link">
+                        <Link to="/about" className="site-link">
                             About
                         </Link>
                     </>
